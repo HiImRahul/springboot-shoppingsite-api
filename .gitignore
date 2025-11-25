@@ -36,6 +36,7 @@ target/
 *.iml
 *.class
 application.properties
+application-secret.properties
 
 
 
