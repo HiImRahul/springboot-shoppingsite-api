@@ -1,5 +1,6 @@
 package com.Ecom.ShoppingSite.service;
 
+import com.Ecom.ShoppingSite.dto.LoginValidatedData;
 import com.Ecom.ShoppingSite.dto.OtpVerificationRequest;
 import com.Ecom.ShoppingSite.dto.UserSignupRequest;
 import com.Ecom.ShoppingSite.model.UserModel;
@@ -15,26 +16,34 @@ public class UserService {
     private final UserRepo userRepository;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public UserModel validateUser(String identifier, String password) {
+    public LoginValidatedData validateUser(String identifier, String password) {
 
         UserModel user = null;
 
         if(identifier.contains("@")) {
             user = userRepository.findByEmail(identifier).orElse(null);
         }
-
         else if (identifier.matches("\\d{10}")) {
             user = userRepository.findByPhoneNumber(identifier).orElse(null);
         }
-
         else {
             user = userRepository.findByUsername(identifier).orElse(null);
         }
 
-        if (user != null && passwordEncoder.matches(password, user.getPassword()) && user.isVerified()) {
-            return user;
+        if (user == null) {
+            return new LoginValidatedData("User not found", null);
         }
-        return null;
+
+        if (!passwordEncoder.matches(password, user.getPassword())) {
+            return new LoginValidatedData("User not found", null);
+        }
+
+        if (!user.isVerified()) {
+            return new LoginValidatedData("User not verified", null);
+        }
+
+        return new LoginValidatedData("Login successful", user);
+
     }
 
     public UserModel createUser(UserSignupRequest request) {
@@ -56,7 +65,7 @@ public class UserService {
     public UserModel isVerified(OtpVerificationRequest request) {
         UserModel user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new RuntimeException("User not found with email: " + request.getEmail()));
-        user.setVerified(true);  // update isVerified
+        user.setVerified(true);
         return userRepository.save(user);
     }
 }

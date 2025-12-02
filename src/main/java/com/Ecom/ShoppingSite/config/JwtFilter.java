@@ -22,15 +22,23 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            String token = authHeader.substring(7);
+        try {
+            if (authHeader != null && !authHeader.isBlank()) {
+                String token = authHeader;
 
-            if (!JwtUtil.isTokenExpired(token)) {
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(JwtUtil.extractUsername(token), null, Collections.emptyList());
+                if (!JwtUtil.isTokenExpired(token)) {
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(
+                                    JwtUtil.extractUsername(token), null, Collections.emptyList()
+                            );
 
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                } else {
+                    request.setAttribute("expired", true);
+                }
             }
+        } catch (Exception e) {
+            request.setAttribute("expired", true);
         }
 
         chain.doFilter(request, response);

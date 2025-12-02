@@ -1,10 +1,7 @@
 package com.Ecom.ShoppingSite.controller;
 
 import com.Ecom.ShoppingSite.config.JwtUtil;
-import com.Ecom.ShoppingSite.dto.ApiResponse;
-import com.Ecom.ShoppingSite.dto.OtpVerificationRequest;
-import com.Ecom.ShoppingSite.dto.UserLoginRequest;
-import com.Ecom.ShoppingSite.dto.UserSignupRequest;
+import com.Ecom.ShoppingSite.dto.*;
 import com.Ecom.ShoppingSite.model.UserModel;
 import com.Ecom.ShoppingSite.service.EmailService;
 import com.Ecom.ShoppingSite.service.OtpService;
@@ -19,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/auth")
 public class AuthController {
 
     @Autowired
@@ -95,20 +92,20 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ApiResponse> login(@Valid @RequestBody UserLoginRequest request) {
 
-        UserModel user = userService.validateUser(request.getUserName(), request.getPassword());
+        LoginValidatedData validated_data = userService.validateUser(request.getUserName(), request.getPassword());
 
-        if (user == null) {
+        if (validated_data.getUser() == null) {
             return ResponseEntity.ok(
                     ApiResponse.builder()
                             .hasError(true)
                             .errorCode(1004)
-                            .message("Invalid username or password")
+                            .message(validated_data.getMessage())
                             .debugMessage(null)
                             .response(null)
                             .build()
             );
         }
-        String token = JwtUtil.generateToken(user.getUsername());
+        String token = JwtUtil.generateToken(validated_data.getUser().getUsername());
         return ResponseEntity.ok(
                 ApiResponse.builder()
                         .hasError(false)

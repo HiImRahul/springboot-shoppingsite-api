@@ -33,6 +33,7 @@ build/
 .vscode/
 target/
 .idea/
+uploads/*
 *.iml
 *.class
 application.properties
